@@ -541,3 +541,13 @@ fileUpload:
    ```bash
    base64 -w0 app.private-key.pem
    ```
+
+## Observabilidade do laboratório
+
+O backend de produção carrega a autoinstrumentação OpenTelemetry antes de
+iniciar o Backstage. Ele envia métricas e traces por OTLP HTTP ao Collector em
+`192.168.31.251:4318`, com amostragem de 10% dos traces. O agente Alloy no
+servidor de aplicações envia os logs Docker para o Loki. As variáveis de
+instrumentação estão versionadas em `deploy/docker-compose.yml`; não há segredo
+de telemetria neste laboratório. A pilha central e a retenção de 2 dias estão
+definidas no repositório `willsreistech/grafana`.

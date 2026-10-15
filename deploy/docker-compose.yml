@@ -8,7 +8,15 @@ services:
     environment:
       APP_BASE_URL: ${APP_BASE_URL:?APP_BASE_URL is required}
       AUTH_SESSION_SECRET: ${AUTH_SESSION_SECRET:?AUTH_SESSION_SECRET is required}
-      NODE_OPTIONS: "--no-node-snapshot --tls-max-v1.2"
+      NODE_OPTIONS: "--no-node-snapshot --tls-max-v1.2 --require @opentelemetry/auto-instrumentations-node/register"
+      OTEL_SERVICE_NAME: backstage
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://192.168.31.251:4318
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_TRACES_EXPORTER: otlp
+      OTEL_METRICS_EXPORTER: otlp
+      OTEL_LOGS_EXPORTER: none
+      OTEL_TRACES_SAMPLER: parentbased_traceidratio
+      OTEL_TRACES_SAMPLER_ARG: "0.1"
       POSTGRES_HOST: ${POSTGRES_HOST:-platform-postgres}
       POSTGRES_PORT: ${POSTGRES_PORT:-5432}
       POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
