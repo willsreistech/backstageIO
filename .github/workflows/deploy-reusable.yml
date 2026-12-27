@@ -115,7 +115,23 @@ jobs:
 
       # Build da imagem AQUI (multi-stage self-contained: não precisa Node no host).
       - name: Build image
-        run: DOCKER_BUILDKIT=1 docker build backstage-app -f deploy/Dockerfile -t "${{ inputs.image-tag }}"
+        env:
+          LOCAL_TAG: ${{ inputs.image-tag }}
+        run: DOCKER_BUILDKIT=1 docker build backstage-app -f deploy/Dockerfile -t "$LOCAL_TAG" --iidfile "$RUNNER_TEMP/backstage-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.iid"
+
+      - name: Publish the EKS image
+        if: vars.BACKSTAGE_EKS_REPOSITORY != ''
+        env:
+          REPOSITORY: ${{ vars.BACKSTAGE_EKS_REPOSITORY }}
+        run: |
+          set -euo pipefail
+          image_id=$(cat "$RUNNER_TEMP/backstage-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.iid")
+          reference="$REPOSITORY:$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          docker tag "$image_id" "$reference"
+          docker push "$reference"
+          digest=$(docker image inspect "$reference" --format '{{range .RepoDigests}}{{println .}}{{end}}' | awk -F@ -v repo="$REPOSITORY" '$1 == repo { print $2 }')
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "BACKSTAGE_IMAGE=$REPOSITORY@$digest" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Write .env
         # Secrets do environment expostos como env (sem o prefixo reservado GITHUB_)

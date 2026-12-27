@@ -1,12 +1,5 @@
-# Integração do Backstage com GitOps e Observabilidade
+# Imagem do portal para o EKS
 
-Este documento registra as diretrizes e atualizações da branch `feat/2712` para conectar o portal Backstage ao ecossistema GitOps (ArgoCD) e à observabilidade (OpenTelemetry / Grafana).
+O workflow de deploy constrói o portal com `deploy/Dockerfile`. Para disponibilizar esse build no EKS, configure a variável de environment `BACKSTAGE_EKS_REPOSITORY` com o caminho completo do registro e do repositório, sem tag. O Docker do runner precisa estar autenticado para publicar nesse destino.
 
-## Evolução da Plataforma
-
-1. **Catálogo de Componentes**:
-   - Registro de componentes gerenciados via GitOps no Backstage (`catalog-info.yaml`).
-2. **Templates de Software**:
-   - Preparação de estruturas para criação automatizada de repositórios que já nascem com suporte a GitOps (`k8s/gitops/application.yaml`) e instrumentação OpenTelemetry.
-3. **Segurança e RBAC**:
-   - Integração contínua com Keycloak para autenticação e autorização por grupos baseados em papéis.
+O resumo do workflow informa `BACKSTAGE_IMAGE` com o digest publicado. Use essa referência no renderizador do repositório `terraform`, conforme `docs/eks-platform-waf.md`. O deploy existente do portal na VM continua usando a tag local.
